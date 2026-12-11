@@ -10,7 +10,7 @@ try:
 except Exception:
     st.sidebar.warning("⚠️ Arquivo 'logo.png' não encontrado.")
 
-st.markdown("## 🏆 Ranking Consolidado do Ano (Quadrimestre 1 + Quadrimestre 2)")
+st.markdown("## 🏆 Ranking Consolidado do Ano (Quadrimestre 1 + Quadrimestre 2 + Quadrimestre 3)")
 
 
 # ============================================================
@@ -177,32 +177,121 @@ def montar_df_q2():
 
 
 # ============================================================
+# BLOCO 2B — DADOS DO QUADRIMESTRE 3 (Set, Out, Nov, Dez)
+# Cada coluna das matrizes é um mês. Para incluir dezembro, acrescente
+# a 4ª coluna em cada matriz (mesma ordem de vendedores).
+# ============================================================
+def montar_df_q3():
+    txt_m = ["80001", "80002", "80003", "80005", "80006", "80007", "80010", "80011", "80012",
+             "80021", "80022", "80039", "80048", "80052", "80053", "80055", "80058", "80060",
+             "80061", "80062", "80063"]
+    lista_codigos = list(map(int, txt_m))
+
+    vendedores_lista = [
+        'VENDEDOR PARA HOMOLOGAÇÃO', 'CARLOS EDUARDO PEREIRA DA CRUZ', 'VALDINEI LUIZ PAIVA',
+        'LUIZ CARLOS SILVA NEVES', 'WESLEY FRANCIS DE JESUS LOPES', 'CELIO CLAUDIO OLIVEIRA',
+        'HELIO ALMEIDA VIANA', 'RAIMUNDO ALEX BARBOSA', 'MAURICIO SIMÕES JORGE', 'Rota BH',
+        'Rota BH - Interior de Minas', 'FREDERICO', 'FLAVIO CRISTIANO CARDOSO', 'WANDERSON DA SILVA LIMA',
+        'DANIEL DE PAULA', 'MAURICIO MARQUES DA SILVA JUNIOR', 'NATALIA FATIMA', 'JANETE CIRILO',
+        'RPA', 'Tallison Augusto de Oliveira', 'VENDEDOR 80063'
+    ]
+
+    # Colunas: [Setembro, Outubro, Novembro]
+    # Obs.: na meta de Outubro as colunas META_R$ e META_KG vêm trocadas na planilha (já corrigido aqui).
+    # Em Novembro a planilha de meta veio com as colunas corretas (META_R$ / META_KG = META_PM), sem inversão.
+    # 80062 sem meta em Outubro e Novembro (tudo zerado): KPI com meta zerada = 0% e 0 ponto, igual às páginas mensais.
+    matriz_meta_fat = np.array([[66800,68000,68800],[297000,289000,292400],[358750,354000,334400],[271250,270000,305600],[358750,362850,349050],[437000,427800,420750],[218700,238000,232400],[285000,268800,292500],[561000,544000,567600],[672800,736000,802800],[23200,23000,22300],[38400,36000,39800],[245700,257600,255150],[232200,242200,241650],[336000,361200,330000],[102500,180000,140000],[165750,165750,157600],[157250,164050,156000],[123000,123000,129500],[45000,0,0],[73500,80500,95200]], dtype=float)
+    matriz_real_fat = np.array([[54634.35,54634.35,42281.65],[242374.45,242374.45,255106.95],[282301.35,282301.35,289997.15],[252693.38,252693.38,262427.24],[311677.39,311677.39,302822.05],[373574.34,373574.34,362385.35],[191964.4,191964.4,180483.8],[206341.52,206341.52,252616.6],[529711.85,529711.85,591462.85],[708359.5,708359.5,807964.08],[20615,20615,14236.62],[21376.85,21376.85,22072],[208257,208257,192083.51],[197711.9,197711.9,200064.85],[330367.24,330367.24,258718.4],[154051.8,154051.8,89480.6],[91116.5,91116.5,121392.87],[106515.96,106515.96,85045.96],[92138.9,92138.9,98880.1],[8031,8031,0],[30684,30684,43121.1]], dtype=float)
+
+    matriz_meta_pes = np.array([[4000,4000,4000],[18000,17000,17000],[20500,20000,19000],[15500,15000,16000],[20500,20500,19500],[23000,23000,22500],[13500,14000,14000],[15000,14000,15000],[33000,32000,33000],[29000,32000,36000],[1000,1000,1000],[2000,2000,2000],[13500,14000,13500],[13500,14000,13500],[20000,21000,20000],[5000,10000,7000],[8500,8500,8000],[8500,8500,8000],[6000,6000,7000],[3000,0,0],[3000,3500,4000]], dtype=float)
+    matriz_real_pes = np.array([[3470,3470,2740],[14935,14935,15245],[16350,16350,16327],[14292,14292,14443],[18006,18006,17372],[20628,20628,19581],[11550,11550,11311],[11048,11048,12989],[32536,32536,35441],[31990,31990,38012],[925,925,664],[1260,1260,1205],[11640,11640,10481],[11823,11823,11308],[19771,19771,16269],[8776,8776,5620],[4795,4795,6307],[5666,5666,4860],[4620,4620,5155],[600,600,0],[1365,1365,1879]], dtype=float)
+
+    matriz_meta_pme = np.array([[16.7,17,17.2],[16.5,17,17.2],[17.5,17.7,17.6],[17.5,18,19.1],[17.5,17.7,17.9],[19,18.6,18.7],[16.2,17,16.6],[19,19.2,19.5],[17,17,17.2],[23.2,23,22.3],[23.2,23,22.3],[19.2,18,19.9],[18.2,18.4,18.9],[17.2,17.3,17.9],[16.8,17.2,16.5],[20.5,18,20],[19.5,19.5,19.7],[18.5,19.3,19.5],[20.5,20.5,18.5],[15,0,0],[24.5,23,23.8]], dtype=float)
+    matriz_real_pme = np.array([[15.74,15.74,15.43],[16.23,16.23,16.73],[17.27,17.27,17.76],[17.68,17.68,18.17],[17.31,17.31,17.43],[18.11,18.11,18.51],[16.62,16.62,15.96],[18.68,18.68,19.45],[16.28,16.28,16.69],[22.14,22.14,21.26],[22.29,22.29,21.44],[16.97,16.97,18.32],[17.89,17.89,18.33],[16.72,16.72,17.69],[16.71,16.71,15.9],[17.55,17.55,15.92],[19,19,19.25],[18.8,18.8,17.5],[19.94,19.94,19.18],[13.39,13.39,0],[22.48,22.48,22.95]], dtype=float)
+
+    matriz_meta_pos = np.array([[4,4,4],[145,151,152],[145,145,146],[127,125,125],[150,147,145],[135,132,130],[120,115,110],[80,80,78],[8,8,8],[135,160,160],[4,4,4],[35,30,25],[150,145,140],[90,92,90],[95,95,90],[15,15,15],[60,60,60],[20,20,20],[30,30,20],[15,0,0],[15,20,20]], dtype=float)
+    matriz_real_pos = np.array([[4,4,3],[151,151,150],[141,141,150],[117,117,115],[143,143,138],[127,127,121],[104,104,99],[73,73,70],[6,6,6],[131,131,224],[4,4,4],[19,19,21],[129,129,137],[82,82,84],[86,86,85],[15,15,14],[54,54,56],[16,16,18],[15,15,17],[5,5,0],[14,14,16]], dtype=float)
+
+    matriz_meta_cad = np.array([[0,0,0],[4,4,4],[4,4,4],[4,4,4],[4,4,4],[4,4,4],[8,8,6],[8,10,6],[0,0,0],[3,40,40],[0,0,0],[10,14,6],[4,4,4],[8,8,6],[8,8,6],[2,2,2],[8,8,6],[6,6,5],[10,10,6],[10,0,0],[10,10,6]], dtype=float)
+    matriz_real_cad = np.array([[0,0,0],[2,2,1],[4,4,5],[0,0,2],[4,4,2],[1,1,3],[4,4,0],[1,1,0],[0,0,0],[0,0,0],[0,0,0],[4,4,4],[5,5,2],[2,2,3],[0,0,1],[0,0,0],[0,0,2],[1,1,1],[0,0,0],[0,0,0],[8,8,1]], dtype=float)
+
+    def atingimento_q3(real, meta):
+        # Meta zerada = sem meta no KPI: 0% (sem ponto), evitando divisão por zero
+        return np.where(meta > 0, real / np.where(meta > 0, meta, 1) * 100, 0.0)
+
+    pontos_fat, pontos_pes, pontos_pme, pontos_pos, pontos_cad = [], [], [], [], []
+
+    for i in range(matriz_meta_fat.shape[1]):
+        af = atingimento_q3(matriz_real_fat[:, i], matriz_meta_fat[:, i])
+        ap = atingimento_q3(matriz_real_pes[:, i], matriz_meta_pes[:, i])
+        am = atingimento_q3(matriz_real_pme[:, i], matriz_meta_pme[:, i])
+        ao = atingimento_q3(matriz_real_pos[:, i], matriz_meta_pos[:, i])
+        ac = calcular_at_cad(matriz_meta_cad[:, i], matriz_real_cad[:, i])
+
+        def fx(at, p1, p2, p3):
+            return np.where(at < 90.0, 0.0, np.where(at < 100.0, float(p1), np.where(at < 110.0, float(p2), float(p3))))
+
+        pontos_fat.append(fx(af, 5, 10, 15))
+        pontos_pes.append(fx(ap, 5, 10, 15))
+        pontos_pme.append(fx(am, 10, 15, 20))
+        pontos_pos.append(fx(ao, 5, 7.5, 10))
+        pontos_cad.append(fx(ac, 5, 7.5, 10))
+
+    df_f = pd.DataFrame()
+    df_f['COD'] = lista_codigos
+    df_f['Vendedor'] = vendedores_lista
+
+    df_f['Meta_Fat'] = np.sum(matriz_meta_fat, axis=1)
+    df_f['Real_Fat'] = np.sum(matriz_real_fat, axis=1)
+    df_f['Meta_Peso'] = np.sum(matriz_meta_pes, axis=1)
+    df_f['Real_Peso'] = np.sum(matriz_real_pes, axis=1)
+    df_f['Meta_Pos'] = np.sum(matriz_meta_pos, axis=1)
+    df_f['Real_Pos'] = np.sum(matriz_real_pos, axis=1)
+    df_f['Meta_Cad'] = np.sum(matriz_meta_cad, axis=1)
+    df_f['Real_Cad'] = np.sum(matriz_real_cad, axis=1)
+
+    df_f['Meta_PM'] = np.nanmean(np.where(matriz_meta_pme == 0, np.nan, matriz_meta_pme), axis=1)
+    df_f['Real_PM'] = np.nanmean(np.where(matriz_real_pme == 0, np.nan, matriz_real_pme), axis=1)
+
+    df_f['P_Fat'] = np.sum(np.array(pontos_fat), axis=0)
+    df_f['P_Peso'] = np.sum(np.array(pontos_pes), axis=0)
+    df_f['P_PM'] = np.sum(np.array(pontos_pme), axis=0)
+    df_f['P_Pos'] = np.sum(np.array(pontos_pos), axis=0)
+    df_f['P_Cad'] = np.sum(np.array(pontos_cad), axis=0)
+
+    cols = ['COD', 'Vendedor', 'Meta_Fat', 'Real_Fat', 'Meta_Peso', 'Real_Peso',
+            'Meta_Pos', 'Real_Pos', 'Meta_Cad', 'Real_Cad', 'Meta_PM', 'Real_PM',
+            'P_Fat', 'P_Peso', 'P_PM', 'P_Pos', 'P_Cad']
+    return df_f[cols]
+
+
+# ============================================================
 # BLOCO 3 — CONSOLIDAÇÃO ANUAL (SOMA ABSOLUTA DE KPIs E PONTOS)
 # ============================================================
 df1 = montar_df_q1()
 df2 = montar_df_q2()
+df3 = montar_df_q3()
 
-df = pd.merge(df1, df2, on='COD', how='outer', suffixes=('_q1', '_q2'))
+# Empilha os quadrimestres (Q1, Q2, Q3) e consolida por COD
+df_todos = pd.concat([df1, df2, df3], ignore_index=True)
 
-# Nome: usa o do Q1, e se não existir (ex: 80063) usa o do Q2
-df['Vendedor'] = df['Vendedor_q1'].fillna(df['Vendedor_q2'])
-
-# 🎯 SOMA ABSOLUTA de volumes e pontos dos dois quadrimestres
+# 🎯 SOMA ABSOLUTA de volumes e pontos dos quadrimestres
 volume_cols = ['Meta_Fat', 'Real_Fat', 'Meta_Peso', 'Real_Peso', 'Meta_Pos', 'Real_Pos',
                'Meta_Cad', 'Real_Cad', 'P_Fat', 'P_Peso', 'P_PM', 'P_Pos', 'P_Cad']
-for col in volume_cols:
-    df[col] = df[f'{col}_q1'].fillna(0) + df[f'{col}_q2'].fillna(0)
-
-# Preço Médio: média entre os dois quadrimestres (só considera onde há valor)
-df['Meta_PM'] = df[['Meta_PM_q1', 'Meta_PM_q2']].mean(axis=1, skipna=True)
-df['Real_PM'] = df[['Real_PM_q1', 'Real_PM_q2']].mean(axis=1, skipna=True)
+agregacao = {col: 'sum' for col in volume_cols}
+# Nome: usa o do primeiro quadrimestre em que o vendedor aparece (ex: 80063 só a partir do Q2)
+agregacao['Vendedor'] = 'first'
+# Preço Médio: média entre os quadrimestres (só considera onde há valor)
+agregacao['Meta_PM'] = 'mean'
+agregacao['Real_PM'] = 'mean'
+df = df_todos.groupby('COD', as_index=False).agg(agregacao)
 
 df['Pontuacao_Base'] = df['P_Fat'] + df['P_Peso'] + df['P_PM'] + df['P_Pos'] + df['P_Cad']
 
 # ✂️ Primeiro nome
 df['Vendedor'] = df['Vendedor'].apply(lambda x: str(x).split()[0] if str(x).strip() else "")
 
-# União dos códigos "Especiais" dos dois quadrimestres
+# União dos códigos "Especiais" dos quadrimestres
 codigos_filtrados = sorted(set([80012, 80021, 80055, 80061, 80022, 80001, 80057, 80062]))
 df['Categoria'] = np.where(df['COD'].isin(codigos_filtrados), 'Especiais', 'Padrao')
 
@@ -254,7 +343,7 @@ if len(top5) > 0:
     st.write("---")
 
 df_ranking.index += 1
-st.markdown("### 📋 TABELA DE PONTOS POR KPI (SOMA ANUAL: Q1 + Q2)")
+st.markdown("### 📋 TABELA DE PONTOS POR KPI (SOMA ANUAL: Q1 + Q2 + Q3)")
 st.dataframe(
     df_ranking[['COD', 'Vendedor', 'Pontuacao_Base', 'P_Fat', 'P_Peso', 'P_PM', 'P_Pos', 'P_Cad']]
     .rename(columns={'Pontuacao_Base': 'PONTUAÇÃO TOTAL'}),
